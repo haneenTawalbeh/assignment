@@ -28,6 +28,14 @@ export interface AuthSession {
   mustChangePassword: boolean;
 }
 
+export interface RegisterCustomerRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  phoneNumber?: string | null;
+}
+
 interface JwtPayload {
   exp?: number;
 }
@@ -86,6 +94,14 @@ export class AuthService {
     );
   }
 
+  registerCustomer(payload: RegisterCustomerRequest): Observable<AuthResponse> {
+    const registerUrl =
+      (ApiEndpoints.auth as { register?: string }).register ??
+      `${ApiEndpoints.auth.login.replace(/\/login$/i, '')}/register`;
+
+    return this.http.post<AuthResponse>(registerUrl, payload);
+  }
+
   changePassword(payload: ChangePasswordRequest): Observable<void> {
     return this.http
       .post<void>(ApiEndpoints.auth.changePassword, payload)
@@ -97,11 +113,19 @@ export class AuthService {
   }
 
   forgotPassword(payload: ForgotPasswordRequest): Observable<void> {
-    return this.http.post<void>(ApiEndpoints.auth.forgotPassword, payload);
+    const forgotUrl =
+      (ApiEndpoints.auth as { forgotPassword?: string }).forgotPassword ??
+      `${ApiEndpoints.auth.login.replace(/\/login$/i, '')}/forgot-password`;
+
+    return this.http.post<void>(forgotUrl, payload);
   }
 
   resetPassword(payload: ResetPasswordRequest): Observable<void> {
-    return this.http.post<void>(ApiEndpoints.auth.resetPassword, payload);
+    const resetUrl =
+      (ApiEndpoints.auth as { resetPassword?: string }).resetPassword ??
+      `${ApiEndpoints.auth.login.replace(/\/login$/i, '')}/reset-password`;
+
+    return this.http.post<void>(resetUrl, payload);
   }
 
   markPasswordChanged(): void {
@@ -141,6 +165,8 @@ export class AuthService {
         return '/dispatcher/dashboard';
       case 'Driver':
         return '/driver/dashboard';
+      case 'Customer':
+        return '/customer/services';
       default:
         return '/auth/login';
     }

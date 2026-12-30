@@ -165,7 +165,17 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/driver/driver.routes').then((m) => m.DriverRoutes),
   },
-
+  
+  // Customer (Individual Assignment)
+  {
+    path: 'customer',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Customer'] },
+    loadChildren: () =>
+      import('./features/customer-service/customer-service.routes').then(
+        (m) => m.CustomerServiceRoutes,
+      ),
+  },
   // 404
   {
     path: '**',

@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TruckTrack.Core.Entities;
 using TruckTrack.Core.Enums;
@@ -24,7 +26,8 @@ namespace TruckTrack.Infra.Data.Configurations
             builder.HasData(
                 new Role { Id = 1, Name = RoleType.Admin, CreatedAt = seedDate },
                 new Role { Id = 2, Name = RoleType.Dispatcher, CreatedAt = seedDate },
-                new Role { Id = 3, Name = RoleType.Driver, CreatedAt = seedDate }
+                new Role { Id = 3, Name = RoleType.Driver, CreatedAt = seedDate },
+                new Role { Id = 4, Name = RoleType.Customer, CreatedAt = seedDate }
             );
         }
     }

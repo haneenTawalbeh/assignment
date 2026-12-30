@@ -5,6 +5,7 @@
     {
         Admin,
         Dispatcher,
-        Driver
+        Driver,
+        Customer
     }
 }

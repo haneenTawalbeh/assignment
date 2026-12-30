@@ -1,13 +1,14 @@
-﻿using System;
+﻿using FluentValidation;
+using Microsoft.Extensions.Configuration;
+using System;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentValidation;
-using Microsoft.Extensions.Configuration;
 using TruckTrack.Core.DTOs.Auth;
 using TruckTrack.Core.Entities;
+using TruckTrack.Core.Enums;
 using TruckTrack.Core.Exceptions;
 using TruckTrack.Core.Repositories;
 using TruckTrack.Core.Security;
@@ -24,9 +25,11 @@ namespace TruckTrack.Infra.Services
         IValidator<LoginDto> loginValidator,
         IValidator<ChangePasswordDto> changePasswordValidator,
         IValidator<ForgotPasswordDto> forgotPasswordValidator,
-        IValidator<ResetPasswordDto> resetPasswordValidator) : IAuthService
+        IValidator<ResetPasswordDto> resetPasswordValidator,
+        IValidator<RegisterCustomerDto> registerCustomerValidator
+        ) : IAuthService
     {
-        private const int TokenExpiryMinutes = 30;
+        private const int TokenExpiryMinutes = 15;
 
         public async Task<AuthResponseDto> LoginAsync(LoginDto dto, CancellationToken ct = default)
         {
@@ -181,6 +184,48 @@ namespace TruckTrack.Infra.Services
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes);
+        }
+
+        public async Task<AuthResponseDto> RegisterCustomerAsync(
+    RegisterCustomerDto dto,
+    CancellationToken ct = default)
+        {
+            await registerCustomerValidator.ValidateAndThrowAsync(dto, ct);
+
+            var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+
+            if (await unitOfWork.Users.EmailExistsAsync(normalizedEmail))
+            {
+                throw new ConflictException("An account with this email is already registered.");
+            }
+
+            var customerRole = await unitOfWork.Users.GetRoleByTypeAsync(RoleType.Customer)
+                ?? throw new InvalidOperationException("Customer role is not configured in the database.");
+
+            var user = new User
+            {
+                RoleId = customerRole.Id,
+                FullName = dto.FullName.Trim(),
+                Email = normalizedEmail,
+                PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? string.Empty : dto.PhoneNumber.Trim(),
+                PasswordHash = passwordHasher.HashPassword(dto.Password),
+                IsActive = true,
+                MustChangePassword = false
+            };
+
+            await unitOfWork.Users.AddAsync(user);
+            await unitOfWork.CompleteAsync();
+
+            user.Role = customerRole;
+            var (token, _) = tokenService.CreateToken(user);
+
+            return new AuthResponseDto(
+                Token: token,
+                FullName: user.FullName,
+                Email: user.Email,
+                Role: customerRole.Name.ToString(),
+                MustChangePassword: false
+            );
         }
     }
 }

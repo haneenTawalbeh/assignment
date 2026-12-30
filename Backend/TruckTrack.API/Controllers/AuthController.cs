@@ -12,6 +12,16 @@ namespace TruckTrack.API.Controllers
     [ApiController]
     public class AuthController(IAuthService authService) : ControllerBase
     {
+
+        [HttpPost("register")]
+        [AllowAnonymous]
+        public async Task<ActionResult<AuthResponseDto>> Register(
+            [FromBody] RegisterCustomerDto dto,
+            CancellationToken ct)
+        {
+            var result = await authService.RegisterCustomerAsync(dto, ct);
+            return StatusCode(StatusCodes.Status201Created, result);
+        }
         [HttpPost("login")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]

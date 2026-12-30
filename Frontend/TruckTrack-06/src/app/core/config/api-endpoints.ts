@@ -6,6 +6,7 @@ const hubs = environment.hubsUrl;
 export const ApiEndpoints = {
   auth: {
     login: `${api}/auth/login`,
+    register: `${api}/auth/register`,
     changePassword: `${api}/auth/change-password`,
     forgotPassword: `${api}/auth/forgot-password`,
     resetPassword: `${api}/auth/reset-password`,

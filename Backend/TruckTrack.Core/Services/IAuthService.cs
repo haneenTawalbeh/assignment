@@ -14,5 +14,6 @@ namespace TruckTrack.Core.Services
         Task ChangePasswordAsync(int userId, ChangePasswordDto dto, CancellationToken ct = default);
         Task RequestPasswordResetAsync(ForgotPasswordDto dto, CancellationToken ct = default);
         Task ResetPasswordAsync(ResetPasswordDto dto, CancellationToken ct = default);
+        Task<AuthResponseDto> RegisterCustomerAsync(RegisterCustomerDto dto, CancellationToken ct = default);
     }
 }
