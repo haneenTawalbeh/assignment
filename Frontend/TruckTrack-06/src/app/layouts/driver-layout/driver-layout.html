@@ -1,0 +1,120 @@
+<style>
+  @media (min-width: 768px) {
+    .driver-layout-shell .sidebar {
+      position: fixed;
+      top: 56px;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      z-index: 1020;
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+  }
+</style>
+
+<div class="driver-layout-shell">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top px-3 shadow-sm">
+    <button
+      class="btn btn-outline-light btn-sm d-md-none me-2"
+      type="button"
+      (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Toggle driver menu"
+    >
+      <i class="bi bi-list"></i>
+    </button>
+
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/driver/dashboard">
+      <img src="/assets/images/logo-light.svg" alt="TruckTrack" height="30" />
+      <span class="badge bg-success">DRIVER</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <a
+        class="btn btn-outline-light btn-sm position-relative"
+        routerLink="/driver/notifications"
+        title="Notifications"
+      >
+        <i class="bi bi-bell"></i>
+        @if (unreadCount() > 0) {
+          <span
+            id="notifBadge"
+            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+          >
+            {{ unreadCount() }}
+          </span>
+        }
+      </a>
+
+      <a class="btn btn-outline-info btn-sm" routerLink="/driver/profile">
+        <i class="bi bi-person-circle me-1"></i>Profile
+      </a>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-danger"
+        [disabled]="loggingOut()"
+        (click)="logout()"
+      >
+        <i class="bi bi-box-arrow-right me-1"></i>
+        {{ loggingOut() ? 'Logging out...' : 'Logout' }}
+      </button>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <aside class="col-md-3 col-lg-2 sidebar p-3 d-md-block" [class.d-none]="!menuOpen()">
+        <div class="small text-uppercase text-secondary fw-bold mb-2">DRIVER MENU</div>
+        <ul class="nav flex-column">
+          @for (item of navItems; track item.route) {
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                (click)="menuOpen.set(false)"
+              >
+                <i class="bi {{ item.icon }} me-2"></i>{{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </aside>
+
+      <main class="col-md-9 col-lg-10 offset-md-3 offset-lg-2 p-4">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+
+  @if (toasts().length > 0) {
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+      @for (toast of toasts(); track toast.id) {
+        <div
+          class="toast show align-items-center border-0 mb-2"
+          [class]="'text-bg-' + toast.variant"
+          role="alert"
+          aria-live="polite"
+        >
+          <div class="d-flex">
+            <div class="toast-body">
+              @if (toast.title) {
+                <strong class="me-1">{{ toast.title }}:</strong>
+              }
+              {{ toast.message }}
+            </div>
+            <button
+              type="button"
+              class="btn-close btn-close-white me-2 m-auto"
+              aria-label="Close"
+              (click)="dismissToast(toast.id)"
+            ></button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

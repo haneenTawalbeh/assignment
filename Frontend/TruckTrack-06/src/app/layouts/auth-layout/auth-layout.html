@@ -1,0 +1,116 @@
+<div class="public-body d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" routerLink="/" (click)="menuOpen.set(false)">
+        <img src="/assets/images/logo-light.svg" alt="TruckTrack" height="36" />
+      </a>
+
+      <button
+        type="button"
+        class="navbar-toggler"
+        aria-controls="authNav"
+        aria-label="Toggle navigation"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="authNav" [class.show]="menuOpen()">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/"
+              routerLinkActive="active fw-semibold"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="menuOpen.set(false)"
+            >Home</a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/services"
+              routerLinkActive="active fw-semibold"
+              (click)="menuOpen.set(false)"
+            >Services</a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/about"
+              routerLinkActive="active fw-semibold"
+              (click)="menuOpen.set(false)"
+            >About</a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/contact"
+              routerLinkActive="active fw-semibold"
+              (click)="menuOpen.set(false)"
+            >Contact</a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/public-tracking"
+              routerLinkActive="active fw-semibold"
+              (click)="menuOpen.set(false)"
+            >Track Shipment</a>
+          </li>
+
+          @if (authService.isAuthenticated()) {
+            <li class="nav-item ms-lg-2 d-flex align-items-center gap-2">
+              <span class="text-light small d-none d-xl-inline">
+                {{ authService.currentUser()?.fullName || authService.currentUser()?.email }}
+              </span>
+              <button
+                type="button"
+                class="btn btn-outline-light btn-sm px-3"
+                [disabled]="loggingOut()"
+                (click)="onLogout()"
+              >
+                @if (loggingOut()) {
+                  <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                  Logging out...
+                } @else {
+                  Logout
+                }
+              </button>
+            </li>
+          } @else {
+            <li class="nav-item ms-lg-2 d-flex align-items-center gap-2">
+              <a
+                class="btn btn-info btn-sm text-dark fw-semibold px-3"
+                routerLink="/auth/login"
+                (click)="menuOpen.set(false)"
+              >Sign In</a>
+              <a
+                class="btn btn-outline-light btn-sm px-3"
+                routerLink="/auth/register"
+                (click)="menuOpen.set(false)"
+              >Register</a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1">
+    <router-outlet />
+  </main>
+
+  <footer class="footer-dark py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <img src="/assets/images/logo-light.svg" alt="TruckTrack" height="28" />
+        <span class="small">© 2026 TruckTrack Logistics System</span>
+      </div>
+      <div class="small text-secondary">
+        Angular · Bootstrap 5.3 · Authentication Assignment
+      </div>
+    </div>
+  </footer>
+</div>

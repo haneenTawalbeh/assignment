@@ -1,0 +1,141 @@
+@if (loading()) {
+  <app-loading-spinner
+    label="Loading notifications..."
+    size="lg"
+    [fullscreen]="true"
+  />
+} @else {
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold mb-0">Notifications</h4>
+      <small class="text-muted">
+        {{ unreadCount() }} unread of {{ notifications().length }} total
+      </small>
+    </div>
+
+    <!-- filtering and search -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Notification filter">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-dark]="filter() === 'all'"
+          [class.btn-outline-secondary]="filter() !== 'all'"
+          (click)="setFilter('all')"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-dark]="filter() === 'unread'"
+          [class.btn-outline-secondary]="filter() !== 'unread'"
+          (click)="setFilter('unread')"
+        >
+          Unread ({{ unreadCount() }})
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-primary"
+        [disabled]="unreadCount() === 0 || markingAll()"
+        (click)="markAllRead()"
+      >
+        @if (markingAll()) {
+          <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+        } @else {
+          <i class="bi bi-check2-all me-1"></i>
+        }
+        Mark all read
+      </button>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="fw-bold">Inbox</span>
+      <div class="d-flex align-items-center gap-2">
+        <input
+          type="search"
+          class="form-control form-control-sm"
+          style="max-width: 240px"
+          placeholder="Search notifications..."
+          [value]="search()"
+          (input)="onSearch($any($event.target).value)"
+        />
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          [disabled]="loading()"
+          (click)="refresh()"
+          title="Refresh"
+          aria-label="Refresh notifications"
+        >
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+    </div>
+
+    @if (filteredNotifications().length === 0) {
+      <div class="p-4 text-center text-muted">
+        <i class="bi bi-bell-slash fs-4 d-block mb-2"></i>
+        @if (search().trim() || filter() === 'unread') {
+          No notifications match your current filter.
+        } @else {
+          You're all caught up—no notifications yet.
+        }
+      </div>
+    } @else {
+      <ul id="notifList" class="list-group list-group-flush">
+        @for (item of filteredNotifications(); track item.id) {
+          <li
+            class="list-group-item d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 py-3"
+            [class.bg-light]="item.isRead"
+            [class.text-muted]="item.isRead"
+          >
+            <div
+              class="flex-grow-1 w-100"
+              [class.notify-clickable]="!!item.link"
+              (click)="openNotification(item)"
+            >
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                @if (!item.isRead) {
+                  <span class="badge rounded-pill bg-danger">New</span>
+                }
+                <span class="fw-semibold">{{ item.title }}</span>
+                <small class="text-muted ms-sm-auto">
+                  {{ item.createdAt | date: 'short' }}
+                </small>
+              </div>
+              <p class="mb-0 small mt-1">{{ item.message }}</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              @if (item.link) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="openNotification(item)"
+                >
+                  Open
+                </button>
+              }
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-success"
+                [disabled]="item.isRead || busyId() === item.id"
+                (click)="markOneRead(item)"
+              >
+                @if (busyId() === item.id) {
+                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                } @else {
+                  Mark read
+                }
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

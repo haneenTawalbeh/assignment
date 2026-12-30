@@ -1,0 +1,99 @@
+@if (loading()) {
+  <app-loading-spinner label="Loading dashboard..."     size="lg"
+    [fullscreen]="true"
+/>
+} @else if (data(); as d) {
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Operations Overview</h4>
+
+  <div class="d-flex gap-2 flex-wrap">
+
+    <button
+  type="button"
+  class="btn btn-outline-success btn-sm"
+  (click)="exportExcel()"
+  [disabled]="exporting() !== null">
+
+  @if (exporting() === 'excel') {
+    <span class="spinner-border spinner-border-sm me-1"></span>
+    Exporting...
+  } @else {
+    <i class="bi bi-file-earmark-excel me-1"></i>
+    Excel
+  }
+</button>
+
+<button
+  type="button"
+  class="btn btn-outline-danger btn-sm"
+  (click)="exportPdf()"
+  [disabled]="exporting() !== null">
+
+  @if (exporting() === 'pdf') {
+    <span class="spinner-border spinner-border-sm me-1"></span>
+    Exporting...
+  } @else {
+    <i class="bi bi-file-earmark-pdf me-1"></i>
+    PDF
+  }
+</button>
+
+    <a routerLink="/alerts" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      Alerts
+    </a>
+
+    <a routerLink="/trips" class="btn btn-dark btn-sm">
+      <i class="bi bi-truck me-1"></i>
+      Trips
+    </a>
+
+  </div>
+</div>
+
+
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm p-3">
+        <small class="text-muted">Trucks on the Road</small>
+        <h3 class="fw-bold mb-0">{{ d.kpis.trucksOnTheRoad}}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm p-3" style="border-left-color:#10b981">
+        <small class="text-muted">Trips Today</small>
+        <h3 class="fw-bold mb-0">{{ d.kpis.tripsToday ?? 0}}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm p-3" style="border-left-color:#6366f1">
+        <small class="text-muted">On-Time Rate (30 Days)</small>
+        <h3 class="fw-bold mb-0">{{ d.kpis.onTimeRate ?? 0}}%</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm p-3" style="border-left-color:#dc2626">
+        <small class="text-muted">Open Alerts</small>
+        <h3 class="fw-bold mb-0 text-danger">{{ d.kpis.openAlerts ?? 0}}</h3>
+      </div>
+    </div>
+  </div>
+
+}
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm p-3">
+        <h6 class="fw-bold mb-2">Completed Trips (Last 14 Days)</h6>
+        <div #deliveriesChart></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm p-3">
+        <h6 class="fw-bold mb-2">Alerts by Type (Last 30 Days)</h6>
+        <div #alertsChart></div>
+      </div>
+    </div>
+  </div>

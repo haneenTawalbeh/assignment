@@ -1,0 +1,136 @@
+<div class="container py-5" style="max-width: 920px">
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+      <div>
+        <h4 class="fw-bold mb-0">Public Shipment Tracking</h4>
+        <small class="text-muted">No login required · Link expires 24h after trip completion</small>
+      </div>
+      <span class="badge fs-6" [ngClass]="statusBadgeClass(tracking()?.status)">
+        {{ tracking()?.status ?? 'Pending' }}
+      </span>
+    </div>
+
+    <div class="card-body p-4">
+      <form class="row g-2 mb-4" (ngSubmit)="trackShipment()">
+        <div class="col-md-9">
+          <input
+            id="trackingTokenInput"
+            type="text"
+            class="form-control"
+            [formControl]="tokenControl"
+            placeholder="Enter tracking token"
+          />
+        </div>
+        <div class="col-md-3">
+          <button
+            type="submit"
+            class="btn btn-primary w-100"
+            [disabled]="loading()"
+          >
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              Tracking...
+            } @else {
+              Track
+            }
+          </button>
+        </div>
+      </form>
+
+      @if (errorMessage(); as err) {
+        <div
+          class="alert mb-4"
+          [class.alert-warning]="expiredOrInvalid()"
+          [class.alert-danger]="!expiredOrInvalid()"
+          role="alert"
+        >
+          <i class="bi bi-exclamation-triangle me-2"></i>{{ err }}
+        </div>
+      }
+
+      @if (tracking(); as data) {
+        <div class="row g-3 mb-4 small">
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded">
+              <div class="text-muted">Shipment Reference</div>
+              <div class="fw-bold">{{ data.reference }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded">
+              <div class="text-muted">Expected Arrival</div>
+              <div class="fw-bold">{{ data.expectedArrival | date: 'medium' }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded">
+              <div class="text-muted">Last GPS Ping</div>
+              <div class="fw-bold">
+                {{ data.lastPingTime ? (data.lastPingTime | date: 'medium') : 'Not available yet' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="card border-0 bg-light mb-4">
+        <div class="card-body p-2">
+          <div #publicMapContainer style="height: 320px; border-radius: 10px;"></div>
+          @if (tracking(); as data) {
+            <div class="small text-muted mt-2 px-1">
+              @if (hasLocation()) {
+                <i class="bi bi-truck me-1"></i>
+                {{ data.reference }} · {{ data.lastLatitude | number: '1.4-4' }}, {{ data.lastLongitude | number: '1.4-4' }}
+              } @else {
+                <i class="bi bi-geo-alt me-1"></i>{{ data.reference }} · Awaiting GPS ping
+              }
+            </div>
+          } @else if (!loading() && !errorMessage()) {
+            <div class="small text-muted mt-2 px-1">
+              <i class="bi bi-truck me-1"></i>Enter a tracking token to view live location on the map
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (tracking(); as data) {
+        <h6 class="fw-bold mb-2">Trip Stops</h6>
+        <ul class="list-group">
+          @for (stop of data.stops; track stop.sequence) {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span><strong>Stop {{ stop.sequence }}:</strong> {{ stop.zoneName }}</span>
+              @if (stop.arrivedAt) {
+                <span class="badge bg-success">Arrived {{ stop.arrivedAt | date: 'short' }}</span>
+              } @else {
+                <span class="badge bg-warning text-dark">Pending</span>
+              }
+            </li>
+          } @empty {
+            <li class="list-group-item text-muted">No stops available for this shipment.</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+</div>
+
+@if (toastMessage(); as toast) {
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+    <div
+      class="toast show align-items-center border-0"
+      [class]="'text-bg-' + toastVariant()"
+      role="alert"
+      aria-live="polite"
+    >
+      <div class="d-flex">
+        <div class="toast-body">{{ toast }}</div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          aria-label="Close"
+          (click)="dismissToast()"
+        ></button>
+      </div>
+    </div>
+  </div>
+}

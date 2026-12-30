@@ -1,0 +1,77 @@
+@if (inline()) {
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">Create New User Account</div>
+    <div class="card-body">
+      <form class="row g-3" [formGroup]="form" (ngSubmit)="save()">
+        <ng-container [ngTemplateOutlet]="fields" />
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-danger w-100" [disabled]="saving()">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+} @else {
+  <div class="modal d-block tt-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ user() ? 'Edit User' : 'Add User' }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" (click)="closed.emit()"></button>
+        </div>
+        <div class="modal-body">
+          <form id="userForm" class="row g-3" [formGroup]="form" (ngSubmit)="save()">
+            <ng-container [ngTemplateOutlet]="fields" />
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closed.emit()">Cancel</button>
+          <button type="submit" form="userForm" class="btn btn-primary btn-sm" [disabled]="saving()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<ng-template #fields>
+  <ng-container [formGroup]="form">
+    <div [class]="inline() ? 'col-md-4' : 'col-12'">
+      <label class="form-label" [attr.for]="prefix() + 'ufull'">Full name</label>
+      <input [id]="prefix() + 'ufull'" class="form-control" formControlName="fullName" maxlength="150"
+        [class.is-invalid]="form.controls.fullName.touched && form.controls.fullName.invalid" />
+    </div>
+    <div [class]="inline() ? 'col-md-4' : 'col-md-6'">
+      <label class="form-label" [attr.for]="prefix() + 'uemail'">Email</label>
+      <input [id]="prefix() + 'uemail'" type="email" class="form-control" formControlName="email"
+        [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+    </div>
+    <div [class]="inline() ? 'col-md-4' : 'col-md-6'">
+      <label class="form-label" [attr.for]="prefix() + 'uphone'">Phone</label>
+      <input [id]="prefix() + 'uphone'" type="tel" class="form-control" formControlName="phoneNumber" maxlength="20"
+        [class.is-invalid]="form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid" />
+    </div>
+    <div [class]="inline() ? 'col-md-4' : 'col-md-6'">
+      <label class="form-label" [attr.for]="prefix() + 'urole'">Role</label>
+      <select [id]="prefix() + 'urole'" class="form-select" formControlName="role">
+        @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+      </select>
+    </div>
+    @if (!user()) {
+      <div [class]="inline() ? 'col-md-4' : 'col-md-6'">
+        <label class="form-label" [attr.for]="prefix() + 'upass'">Temporary password</label>
+        <input [id]="prefix() + 'upass'" type="password" autocomplete="new-password" class="form-control" formControlName="temporaryPassword"
+          [class.is-invalid]="form.controls.temporaryPassword.touched && form.controls.temporaryPassword.invalid" />
+        <div class="invalid-feedback">At least 6 characters.</div>
+      </div>
+    }
+    @if (form.controls.role.value === 'Driver') {
+      <div [class]="inline() ? 'col-md-4' : 'col-md-6'">
+        <label class="form-label" [attr.for]="prefix() + 'ulic'">Licence number</label>
+        <input [id]="prefix() + 'ulic'" class="form-control" formControlName="licenceNumber" maxlength="50" />
+      </div>
+      <div [class]="inline() ? 'col-md-4' : 'col-md-6'">
+        <label class="form-label" [attr.for]="prefix() + 'uexp'">Licence expiry</label>
+        <input [id]="prefix() + 'uexp'" type="date" class="form-control" formControlName="licenceExpiry" />
+      </div>
+    }
+  </ng-container>
+</ng-template>

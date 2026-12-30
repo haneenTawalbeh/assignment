@@ -1,0 +1,42 @@
+<main class="flex-grow-1">
+  <div class="container py-5">
+    <div class="row g-4 align-items-center mb-5">
+      <div class="col-lg-6">
+        <img
+          [src]="heroImageUrl"
+          class="w-100 rounded-3 shadow-sm"
+          style="height: 300px; object-fit: cover"
+          alt="Warehouse operations"
+        />
+      </div>
+      <div class="col-lg-6">
+        <h2 class="fw-bold mb-3">About TruckTrack</h2>
+        <p class="text-muted">
+          TruckTrack was built to solve a real operations challenge: replacing manual phone calls and
+          WhatsApp messages with a unified, reliable dispatch and GPS tracking platform.
+        </p>
+        <p class="text-muted mb-4">
+          Each role—Admin, Dispatcher, and Driver—has its own focused workspace, while customers
+          receive a clean public tracking link valid until 24 hours after trip completion.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary" routerLink="/public-tracking">Track Shipment</a>
+          <a class="btn btn-outline-dark" routerLink="/auth/login">Sign In</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      @for (role of roles; track role.title) {
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <span class="badge mb-2" [ngClass]="role.badgeClass">{{ role.title }}</span>
+              <p class="text-muted small mb-0">{{ role.description }}</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</main>

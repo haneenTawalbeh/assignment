@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GpsSimulator/GpsSimulator.csproj" />
+  <Project Path="TruckTrack.API/TruckTrack.API.csproj" />
+  <Project Path="TruckTrack.Core/TruckTrack.Core.csproj" />
+  <Project Path="TruckTrack.Infra/TruckTrack.Infra.csproj" />
+</Solution>

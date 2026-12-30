@@ -1,0 +1,179 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Audit Log (Bonus)</h4>
+  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()" [disabled]="loading()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+  </button>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end" (ngSubmit)="applyFilter()">
+      <div class="col-md-2">
+        <label class="form-label small mb-1">User ID</label>
+        <input
+          type="number"
+          min="1"
+          class="form-control form-control-sm"
+          [(ngModel)]="userId"
+          name="userId"
+          placeholder="e.g. 28"
+          [disabled]="loading() || systemOnly"
+        />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Action</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="action"
+          name="action"
+          (ngModelChange)="onFilterChange()"
+          [disabled]="loading()"
+        >
+          <option value="">All Actions</option>
+          @for (act of auditActions; track act) {
+            <option [value]="act">{{ act }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small mb-1">Entity</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="entityName"
+          name="entityName"
+          (ngModelChange)="onFilterChange()"
+          [disabled]="loading()"
+        >
+          <option value="">All Entities</option>
+          @for (ent of auditEntities; track ent) {
+            <option [value]="ent">{{ ent }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Date Range</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="dateRange"
+          name="dateRange"
+          (ngModelChange)="onFilterChange()"
+          [disabled]="loading()"
+        >
+          @for (opt of dateRangeOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-primary btn-sm flex-grow-1" [disabled]="loading()">
+          Filter
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilter()" [disabled]="loading()">
+          Reset
+        </button>
+      </div>
+
+      <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 mt-1">
+        <div class="form-check form-check-inline small mb-0">
+          <input
+            id="systemOnlyCheck"
+            type="checkbox"
+            class="form-check-input"
+            [(ngModel)]="systemOnly"
+            name="systemOnly"
+            (ngModelChange)="onSystemOnlyChange()"
+            [disabled]="loading()"
+          />
+          <label class="form-check-label text-muted" for="systemOnlyCheck">
+            System events only (User ID is null)
+          </label>
+        </div>
+        <span class="text-muted" style="font-size: 0.75rem;">
+          Note: User ID = who performed the action; #ID next to Entity = target record ID.
+        </span>
+      </div>
+    </form>
+  </div>
+</div>
+
+@if (error(); as err) {
+  <div class="alert alert-danger py-2 small">{{ err }}</div>
+}
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold">
+      System Events <small class="text-muted fw-normal">({{ totalCount() }})</small>
+    </span>
+    <select
+      class="form-select form-select-sm w-auto"
+      [ngModel]="pageSize()"
+      (ngModelChange)="changePageSize($event)"
+    >
+      <option [value]="10">10</option>
+      <option [value]="25">25</option>
+      <option [value]="50">50</option>
+    </select>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Time (UTC)</th>
+          <th>User ID</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">Loading...</td>
+          </tr>
+        } @else {
+          @for (log of logs(); track log.id) {
+            <tr>
+              <td class="text-nowrap small">{{ log.timestamp | date: 'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</td>
+              <td>{{ log.userId ?? 'System' }}</td>
+              <td><span class="badge bg-secondary">{{ log.action }}</span></td>
+              <td class="text-nowrap">{{ log.entityName }} #{{ log.entityId }}</td>
+              <td class="small">{{ log.details || '—' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">No audit logs found.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
+    <span class="small text-muted">Page {{ page() }} of {{ totalPages() }}</span>
+    <div class="btn-group btn-group-sm">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="changePage(page() - 1)"
+        [disabled]="page() <= 1 || loading()"
+      >
+        Prev
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="changePage(page() + 1)"
+        [disabled]="page() >= totalPages() || loading()"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<h4 class="fw-bold mb-3">Users & Account Creation</h4>
+
+<app-user-form [inline]="true" (saved)="load()" />
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold">Users Directory</span>
+    <div class="d-flex gap-2">
+      <input #search type="search" class="form-control form-control-sm w-auto" placeholder="Search users..." aria-label="Search users"
+        (keydown.enter)="filter({ search: search.value })" (search)="filter({ search: search.value })" />
+      <select #sort class="form-select form-select-sm w-auto" aria-label="Sort" (change)="filter({ sortBy: sort.value })">
+        <option value="fullName">Sort by name</option>
+        <option value="email">Sort by email</option>
+        <option value="role">Sort by role</option>
+        <option value="isActive">Sort by status</option>
+      </select>
+    </div>
+  </div>
+
+@if (loading()) {
+  <div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>
+} @else if (result(); as r) {
+  <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (u of r.items; track u.id) {
+            <tr>
+              <td>{{ u.fullName }}</td>
+              <td>{{ u.email }}</td>
+              <td dir="ltr">{{ u.phoneNumber }}</td>
+              <td><span class="badge" [class]="u.role === 'Admin' ? 'bg-danger' : u.role === 'Dispatcher' ? 'bg-warning text-dark' : 'bg-primary'">{{ u.role }}</span></td>
+              <td><span class="badge" [class]="u.isActive ? 'bg-success' : 'bg-secondary'">{{ u.isActive ? 'Active' : 'Inactive' }}</span></td>
+              <td class="text-nowrap">
+                <!-- الأدمن ما بيعدل دوره أو يوقف حسابه من هون (بيعدل بياناته من My Profile) -->
+                @if (u.id !== myId()) {
+                  <button type="button" class="btn btn-outline-secondary btn-sm me-1" title="Edit" (click)="openForm(u)">Edit</button>
+                  <button type="button" class="btn btn-sm" [class]="u.isActive ? 'btn-outline-danger' : 'btn-outline-success'"
+                    [title]="u.isActive ? 'Deactivate' : 'Activate'" (click)="toToggle.set(u)">
+                    {{ u.isActive ? 'Deactivate' : 'Activate' }}
+                  </button>
+                } @else {
+                  <span class="small text-muted">You</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center text-muted py-4">No users found.</td></tr>
+          }
+        </tbody>
+      </table>
+  </div>
+  <div class="px-3 pb-3">
+    <app-pager [page]="r.pageNumber" [totalPages]="r.totalPages" [totalCount]="r.totalCount" (pageChange)="goTo($event)" />
+  </div>
+} @else {
+  <div class="alert alert-warning m-3 d-flex justify-content-between align-items-center">
+    <span>Could not load users. Make sure the API is running and you are signed in as Admin.</span>
+    <button type="button" class="btn btn-sm btn-warning" (click)="load()">Retry</button>
+  </div>
+}
+</div>
+
+@if (formOpen()) {
+  <app-user-form [user]="editing()" (saved)="onSaved()" (closed)="formOpen.set(false)" />
+}
+
+<app-confirm-dialog [isOpen]="!!toToggle()"
+  [title]="toToggle()?.isActive ? 'Deactivate User' : 'Activate User'"
+  [confirmText]="toToggle()?.isActive ? 'Deactivate' : 'Activate'"
+  [confirmBtnClass]="toToggle()?.isActive ? 'btn-danger' : 'btn-success'"
+  [message]="(toToggle()?.isActive ? 'Deactivate ' : 'Activate ') + toToggle()?.fullName + '?'"
+  (confirmed)="confirmToggle()" (cancelled)="toToggle.set(null)" />

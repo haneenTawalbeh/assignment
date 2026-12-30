@@ -1,0 +1,45 @@
+<section class="hero-section py-5">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <span class="badge bg-info text-dark mb-3">TruckTrack Logistics Platform</span>
+        <h1 class="display-6 fw-bold mb-3">Track Every Truck, Dispatch Smarter, Deliver On Time.</h1>
+        <p class="lead text-light opacity-75 mb-4">
+          Real-time GPS tracking, automatic speeding and restricted-zone alerts, Proof of Delivery
+          photos, and instant public tracking links for your customers.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/tracking/public" class="btn btn-info text-dark fw-semibold px-4">
+            <i class="bi bi-geo-alt me-1"></i>Track a Shipment
+          </a>
+          <a routerLink="/auth/login" class="btn btn-outline-light px-4">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Staff / Driver Login
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img [src]="heroImageUrl" class="hero-img shadow" alt="Freight truck on highway" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-4">
+    @for (item of features; track item.title) {
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <img
+            [src]="item.imageUrl"
+            class="card-img-top card-img-custom"
+            [alt]="item.alt"
+          />
+          <div class="card-body">
+            <h5 class="fw-bold">{{ item.title }}</h5>
+            <p class="text-muted small mb-0">{{ item.description }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

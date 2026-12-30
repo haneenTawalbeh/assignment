@@ -1,0 +1,98 @@
+<div class="container py-5" style="max-width: 720px">
+  <h2 class="fw-bold mb-3">Contact Us</h2>
+  <p class="text-muted mb-4">
+    Have questions about our fleet tracking platform? Send us a message.
+  </p>
+
+  <div class="card border-0 shadow-sm p-4">
+    @if (feedbackMessage(); as msg) {
+      <div
+        class="alert mb-3"
+        [class.alert-success]="feedbackType() === 'success'"
+        [class.alert-danger]="feedbackType() === 'danger'"
+        [class.alert-info]="feedbackType() === 'info'"
+        role="alert"
+      >
+        {{ msg }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="contactFullName">Full Name</label>
+          <input
+            id="contactFullName"
+            type="text"
+            class="form-control"
+            formControlName="fullName"
+            placeholder="Your name"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="contactEmail">Email</label>
+          <input
+            id="contactEmail"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="you@company.com"
+          />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="contactSubject">Subject</label>
+          <input
+            id="contactSubject"
+            type="text"
+            class="form-control"
+            formControlName="subject"
+            placeholder="How can we help?"
+          />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="contactMessage">Message</label>
+          <textarea
+            id="contactMessage"
+            class="form-control"
+            rows="4"
+            formControlName="message"
+          ></textarea>
+        </div>
+
+        <div class="col-12">
+          <button
+            type="submit"
+            class="btn btn-primary px-4"
+            [disabled]="submitting()"
+          >
+            {{ submitting() ? 'Sending...' : 'Send Message' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+@if (toastMessage(); as toast) {
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+    <div
+      class="toast show align-items-center border-0"
+      [class]="'text-bg-' + toastVariant()"
+      role="alert"
+      aria-live="polite"
+    >
+      <div class="d-flex">
+        <div class="toast-body">{{ toast }}</div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          aria-label="Close"
+          (click)="dismissToast()"
+        ></button>
+      </div>
+    </div>
+  </div>
+}

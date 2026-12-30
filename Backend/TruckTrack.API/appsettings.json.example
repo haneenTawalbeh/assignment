@@ -1,0 +1,42 @@
+﻿{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=TruckTrackDB;Username=postgres;Password=YOUR-PASSWORD"
+  },
+  "JwtSettings": {
+    "SecretKey": "TruckTrack-Dev-Secret-Key-2026-Change-Me-0123456789",
+    "Issuer": "TruckTrack.API",
+    "Audience": "TruckTrack.Client",
+    "ExpiryMinutes": 60
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:4200",
+      "https://localhost:4200"
+    ]
+  },
+  "EmailSettings": {
+    "Host": "sandbox.smtp.mailtrap.io",
+    "Port": 587,
+    "UserName": "YOUR_MAILTRAP_USERNAME",
+    "Password": "YOUR_MAILTRAP_PASSWORD",
+    "FromEmail": "support@trucktrack.com",
+    "FromName": "TruckTrack",
+    "TrackingBaseUrl": "YOUR_FRONTEND_TRACKING_BASE_URL"
+  },
+  "ApiSettings": {
+    "BaseUrl": "https://localhost:7001",
+    "LoginEndpoint": "/api/auth/login",
+    "PingEndpoint": "/api/tracking/pings",
+    "DriverEmail": "driver1@trucktrack.jo",
+    "DriverPassword": "CHANGE_ME",
+    "DefaultTripId": 1,
+    "IntervalSeconds": 2
+  },
+  "AllowedHosts": "*"
+}

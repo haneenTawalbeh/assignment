@@ -1,0 +1,123 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0">My Trips</h4>
+  <div class="d-flex align-items-center gap-2">
+    <span
+      id="gpsStatusBadge"
+      class="badge"
+      [class]="gpsActive() ? 'bg-success' : 'bg-secondary'"
+    >
+      GPS Sharing: {{ gpsActive() ? 'On' : 'Off' }}
+    </span>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary"
+      (click)="loadMyTrips()"
+      [disabled]="loading()"
+    >
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </button>
+  </div>
+</div>
+
+@if (statusMessage(); as msg) {
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ msg }}
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="statusMessage.set(null)"
+    ></button>
+  </div>
+}
+
+@if (errorMessage(); as err) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span>{{ err }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadMyTrips()">
+      Retry
+    </button>
+  </div>
+}
+
+@if (gpsError(); as gErr) {
+  <div class="alert alert-warning" role="alert">
+    <i class="bi bi-geo-alt me-1"></i>{{ gErr }}
+  </div>
+}
+
+@if (lastPing(); as ping) {
+  <div class="alert alert-light border small mb-3">
+    <strong>Last GPS Ping:</strong>
+    {{ ping.latitude.toFixed(5) }}, {{ ping.longitude.toFixed(5) }}
+    | Speed: {{ ping.speedKmh ?? 0 }} km/h
+    | {{ ping.recordedAt | date: 'shortTime' }}
+  </div>
+}
+
+@if (loading()) {
+  <div class="card border-0 shadow-sm p-3">
+    <div class="placeholder-glow">
+      <span class="placeholder col-5"></span>
+      <div class="placeholder col-8 mt-2"></div>
+    </div>
+  </div>
+} @else if (trips().length === 0) {
+  <div class="card border-0 shadow-sm p-4 text-center text-muted">
+    No trips assigned to you right now.
+  </div>
+} @else {
+  <div class="d-flex flex-column gap-3">
+    @for (trip of trips(); track trip.id) {
+      <div class="card border-0 shadow-sm p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <h6 class="fw-bold mb-0">
+            Trip {{ trip.reference }} — {{ trip.customerName }}
+          </h6>
+          <span class="badge" [class]="statusBadgeClass(trip.status)">
+            {{ trip.status }}
+          </span>
+        </div>
+
+        @if (trip.stopsSummary) {
+          <p class="small text-muted mb-3">Stops: {{ trip.stopsSummary }}</p>
+        }
+
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-success btn-sm"
+            [disabled]="trip.status !== 'Dispatched' || startingTripId() === trip.id"
+            (click)="startTrip(trip)"
+          >
+            {{ startingTripId() === trip.id ? 'Starting...' : 'Start Trip (InTransit)' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class]="isTripGpsActive(trip.id) ? 'btn-primary' : 'btn-outline-primary'"
+            (click)="toggleDriverGps(trip.id)"
+          >
+            {{ isTripGpsActive(trip.id) ? 'Stop 10s Phone GPS' : 'Toggle 10s Phone GPS' }}
+          </button>
+
+          <a
+            class="btn btn-outline-secondary btn-sm"
+            [routerLink]="['/driver/trips', trip.id]"
+          >
+            View Details
+          </a>
+
+          <a
+            class="btn btn-outline-dark btn-sm"
+            routerLink="/driver/pod"
+            [queryParams]="{ tripId: trip.id }"
+          >
+            Record Proof of Delivery
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+}

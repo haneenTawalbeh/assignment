@@ -1,0 +1,42 @@
+
+# Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+
+
+# logs
+*.log
+
+
+# Angular / Node.js
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+secrets.*.json
+appsettings.Development.json
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+**/appsettings.json
+
+# Uploaded files: keep the folders (.gitkeep), ignore the content
+Backend/TruckTrack.API/wwwroot/uploads/**
+!Backend/TruckTrack.API/wwwroot/uploads/**/
+!Backend/TruckTrack.API/wwwroot/uploads/**/.gitkeep

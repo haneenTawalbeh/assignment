@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" width="180" height="44" role="img" aria-label="TruckTrack Logo">
+  <rect x="2" y="4" width="36" height="36" rx="8" fill="#0ea5e9"/>
+  <path d="M10 26h14V16H10v10zm14-6h5l4 4v2h-9v-6z" fill="#ffffff"/>
+  <circle cx="15" cy="29" r="2.8" fill="#0f172a"/>
+  <circle cx="29" cy="29" r="2.8" fill="#0f172a"/>
+  <circle cx="31" cy="12" r="3" fill="#22c55e" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="46" y="29" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="22" font-weight="800" fill="#ffffff">Truck<tspan fill="#38bdf8">Track</tspan></text>
+</svg>

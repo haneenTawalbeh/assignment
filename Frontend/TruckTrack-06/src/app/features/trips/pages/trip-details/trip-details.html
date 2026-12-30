@@ -1,0 +1,57 @@
+@let t = trip();
+<div class="modal d-block tt-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ t.reference }} <span class="badge ms-2" [class]="badges[t.status]">{{ t.status }}</span></h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closed.emit()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2 small mb-3">
+          <div class="col-md-6"><strong>Customer:</strong> {{ t.customerName }}</div>
+          <div class="col-md-6"><strong>Contact:</strong> <span dir="ltr">{{ t.customerPhone }}</span> · {{ t.customerEmail }}</div>
+          <div class="col-md-6"><strong>Truck:</strong> {{ truckLabel() }}</div>
+          <div class="col-md-6"><strong>Driver:</strong> {{ driverLabel() }}</div>
+          <div class="col-md-6"><strong>Planned start:</strong> {{ t.plannedStart | date: 'medium' }}</div>
+          <div class="col-md-6"><strong>Expected arrival:</strong> {{ t.expectedArrival | date: 'medium' }}</div>
+          @if (t.startedAt) { <div class="col-md-6"><strong>Started:</strong> {{ t.startedAt | date: 'medium' }}</div> }
+          @if (t.deliveredAt) { <div class="col-md-6"><strong>Delivered:</strong> {{ t.deliveredAt | date: 'medium' }}</div> }
+          <div class="col-12 text-break"><strong>Tracking token:</strong> {{ t.trackingToken }}</div>
+          <div class="col-12"><strong>GPS points recorded:</strong> {{ t.route.length }}</div>
+        </div>
+        @if (t.cancelReason) { <div class="alert alert-danger py-2">Cancelled: {{ t.cancelReason }}</div> }
+
+        <h6 class="fw-bold">Stops</h6>
+        <ul class="list-group mb-3">
+          @for (s of t.stops; track s.id) {
+            <li class="list-group-item d-flex align-items-center gap-3">
+              <span class="badge bg-dark">{{ s.sequence }}</span>
+              <div class="me-auto">
+                <div class="fw-semibold">{{ s.zoneName }} <small class="text-muted">{{ s.zoneType }}</small></div>
+                <small class="text-muted">
+                  {{ s.arrivedAt ? 'Arrived ' + (s.arrivedAt | date: 'short') : 'Not arrived yet' }}
+                  @if (s.receiverName) { · Received by {{ s.receiverName }} }
+                </small>
+              </div>
+              @if (s.podPhotoUrl) {
+                <a [href]="s.podPhotoUrl" target="_blank" rel="noopener"><img class="thumb-img" [src]="s.podPhotoUrl" alt="Proof of delivery" /></a>
+              }
+            </li>
+          }
+        </ul>
+
+        <h6 class="fw-bold">Alerts</h6>
+        <ul class="list-group">
+          @for (a of t.alerts; track a.id) {
+            <li class="list-group-item">
+              <span class="badge bg-warning text-dark me-2">{{ a.type }}</span>{{ a.message }}
+              <small class="text-muted d-block">{{ a.status }} · {{ a.createdAt | date: 'short' }}</small>
+            </li>
+          } @empty {
+            <li class="list-group-item text-muted">No alerts for this trip.</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

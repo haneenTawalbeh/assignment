@@ -1,0 +1,74 @@
+<h4 class="fw-bold mb-3">Zones & Radius Map Picker</h4>
+
+<app-zone-form [zone]="editing()" [zones]="allZones()" [customers]="customers()"
+  (saved)="onSaved()" (closed)="editing.set(null)" />
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2 row g-2">
+    <div class="col-md-5">
+      <input #search type="search" class="form-control form-control-sm" placeholder="Search by zone or customer (press Enter)"
+        (keydown.enter)="filter({ search: search.value })" (search)="filter({ search: search.value })" />
+    </div>
+    <div class="col-md-2">
+      <select #type class="form-select form-select-sm" aria-label="Type" (change)="filter({ type: $any(type.value) })">
+        <option value="">All types</option>
+        @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select #customer class="form-select form-select-sm" aria-label="Customer"
+        (change)="filter({ customerId: customer.value ? +customer.value : '' })">
+        <option value="">All customers</option>
+        @for (c of customers(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select #sort class="form-select form-select-sm" aria-label="Sort" (change)="filter({ sortBy: sort.value })">
+        <option value="name">Sort by name</option>
+        <option value="type">Sort by type</option>
+        <option value="customer">Sort by customer</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>
+} @else if (result(); as r) {
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Name</th><th>Type</th><th>Customer</th><th>Center</th><th>Radius</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (z of r.items; track z.id) {
+            <tr>
+              <td class="fw-semibold">{{ z.name }}</td>
+              <td><span class="badge" [class]="z.type === 'Restricted' ? 'bg-danger' : z.type === 'Warehouse' ? 'bg-secondary' : 'bg-info text-dark'">{{ z.type }}</span></td>
+              <td>{{ z.customerName ?? '—' }}</td>
+              <td class="small text-muted">{{ z.latitude }}, {{ z.longitude }}</td>
+              <td>{{ z.radiusMeters }} m</td>
+              <td class="text-nowrap">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" title="Edit" (click)="editing.set(z)">Edit</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" title="Delete" (click)="toDelete.set(z)">Delete</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center text-muted py-4">No zones found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <app-pager [page]="r.pageNumber" [totalPages]="r.totalPages" [totalCount]="r.totalCount" (pageChange)="goTo($event)" />
+} @else {
+  <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>Could not load zones. Make sure the API is running and you are signed in.</span>
+    <button type="button" class="btn btn-sm btn-warning" (click)="load()">Retry</button>
+  </div>
+}
+
+<app-confirm-dialog [isOpen]="!!toDelete()" title="Delete Zone" confirmText="Delete"
+  [message]="'Delete zone ' + (toDelete()?.name ?? '') + '?'"
+  (confirmed)="confirmDelete()" (cancelled)="toDelete.set(null)" />

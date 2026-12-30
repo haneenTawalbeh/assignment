@@ -1,0 +1,20 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">{{ title }}</h4>
+
+    @if (subtitle) {
+      <p class="text-muted small mb-0">{{ subtitle }}</p>
+    }
+  </div>
+
+  @if (actionLabel) {
+    <button
+      type="button"
+      class="btn btn-primary btn-sm d-flex align-items-center gap-1"
+      (click)="onAction()"
+    >
+      <i class="bi" [ngClass]="actionIcon"></i>
+      <span>{{ actionLabel }}</span>
+    </button>
+  }
+</div>

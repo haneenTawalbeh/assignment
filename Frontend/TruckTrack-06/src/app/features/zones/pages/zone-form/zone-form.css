@@ -1,0 +1,42 @@
+/* .tt-map {
+  height: 300px;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5e1;
+} */
+:host {
+  display: block;
+  scroll-margin-top: 70px; /* عشان الـ navbar ما يغطيها */
+}
+
+.zone-map {
+  height: 340px;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5e1;
+  /* بيخلي الخريطة ما تطلع فوق الـ navbar والـ dialog */
+  position: relative;
+  z-index: 0;
+}
+
+/* Leaflet بيعمل العناصر لحاله، عشان هيك لازم ng-deep */
+:host ::ng-deep .zone-label {
+  background: #0284c7;
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+}
+
+:host ::ng-deep .zone-label::before {
+  display: none;
+}
+
+:host ::ng-deep .zone-warehouse {
+  background: #334155;
+}
+
+:host ::ng-deep .zone-restricted {
+  background: #dc2626;
+}

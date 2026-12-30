@@ -1,0 +1,13 @@
+<div
+  class="tt-spinner-wrapper"
+  [class.tt-spinner-fullscreen]="fullscreen()"
+>
+  <div
+    class="spinner-border text-primary"
+    [class.spinner-border-sm]="size() === 'sm'"
+    [class.tt-spinner-lg]="size() === 'lg'"
+    role="status"
+  >
+    <span class="visually-hidden">{{ label() }}</span>
+  </div>
+</div>

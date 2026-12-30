@@ -1,0 +1,236 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">My Summary (FR-27)</h4>
+    <small class="text-muted">Interactive 30-day performance &amp; safety hub</small>
+  </div>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary"
+    (click)="loadDashboard()"
+    [disabled]="loading()"
+  >
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+  </button>
+</div>
+
+@if (errorMessage(); as err) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span>{{ err }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadDashboard()">
+      Retry
+    </button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card kpi-card shadow-sm p-3">
+        <div class="placeholder-glow">
+          <span class="placeholder col-6"></span>
+          <div class="placeholder col-4 mt-2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card kpi-card shadow-sm p-3">
+        <div class="placeholder-glow">
+          <span class="placeholder col-6"></span>
+          <div class="placeholder col-4 mt-2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card kpi-card shadow-sm p-3">
+        <div class="placeholder-glow">
+          <span class="placeholder col-6"></span>
+          <div class="placeholder col-4 mt-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card kpi-card shadow-sm p-3" style="border-left-color: #10b981">
+        <small class="text-muted">My Trips This Month</small>
+        <h3 class="fw-bold mb-0">{{ summary().tripsThisMonth }}</h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card kpi-card shadow-sm p-3" style="border-left-color: #0ea5e9">
+        <small class="text-muted">My On-Time Rate</small>
+        <h3 class="fw-bold mb-0">{{ summary().onTimeRate }}%</h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card kpi-card shadow-sm p-3" style="border-left-color: #dc2626">
+        <small class="text-muted">My Alerts</small>
+        <h3 class="fw-bold mb-0">{{ totalAlerts() }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mt-4 overflow-hidden">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Dashboard interactive mode">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-dark]="activeTab() === 'alerts'"
+          [class.btn-outline-secondary]="activeTab() !== 'alerts'"
+          (click)="activeTab.set('alerts')"
+        >
+          <i class="bi bi-shield-exclamation me-1"></i>Alerts Breakdown
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-dark]="activeTab() === 'goal'"
+          [class.btn-outline-secondary]="activeTab() !== 'goal'"
+          (click)="activeTab.set('goal')"
+        >
+          <i class="bi bi-bullseye me-1"></i>Target Simulator
+        </button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        @if (safetyLevel() === 'safe') {
+          <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">
+            Clean (0/4)
+          </span>
+        } @else if (safetyLevel() === 'grace') {
+          <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+            Grace Window ({{ speedingCount() }}/4)
+          </span>
+        } @else {
+          <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">
+            Limit Reached ({{ speedingCount() }}/4+)
+          </span>
+        }
+        <a class="btn btn-sm btn-outline-primary" routerLink="/driver/notifications">
+          <i class="bi bi-bell me-1"></i>Notifications
+        </a>
+        <a class="btn btn-sm btn-outline-dark" routerLink="/driver/trips">
+          <i class="bi bi-truck me-1"></i>My Trips
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body p-4">
+      @if (activeTab() === 'alerts') {
+        <div class="p-3 rounded-3 border bg-light-subtle mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="fw-semibold">Speeding Grace Meter (4-Alert Buffer)</span>
+            <span class="small text-muted">
+              {{ remainingSpeedingAllowance() }} buffer left
+            </span>
+          </div>
+          <div class="progress" style="height: 12px; border-radius: 999px;">
+            <div
+              class="progress-bar"
+              [class.bg-success]="safetyLevel() === 'safe'"
+              [class.bg-warning]="safetyLevel() === 'grace'"
+              [class.bg-danger]="safetyLevel() === 'critical'"
+              [style.width.%]="speedingMeterPercent()"
+            ></div>
+          </div>
+        </div>
+
+        @if (totalAlerts() > 0) {
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="small text-muted me-1">Inspect type:</span>
+            @for (item of summary().alertsByType; track item.alertType) {
+              <button
+                type="button"
+                class="btn btn-sm rounded-pill"
+                [class.btn-dark]="selectedAlertType() === item.alertType"
+                [class.btn-outline-dark]="selectedAlertType() !== item.alertType"
+                (click)="toggleAlertType(item.alertType)"
+              >
+                {{ item.alertType }}
+                <span class="badge bg-secondary ms-1">{{ item.count }}</span>
+              </button>
+            }
+            @if (selectedAlertType()) {
+              <button
+                type="button"
+                class="btn btn-sm btn-link text-decoration-none"
+                (click)="selectedAlertType.set(null)"
+              >
+                Reset
+              </button>
+            }
+          </div>
+
+          @if (selectedAlertItem(); as active) {
+            <div class="alert alert-light border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-0">
+              <div>
+                <div class="fw-bold">
+                  {{ active.alertType }} — {{ active.count }} alert(s)
+                  <span class="text-muted fw-normal">
+                    ({{ ((active.count / totalAlerts()) * 100) | number: '1.0-0' }}%)
+                  </span>
+                </div>
+                <div class="small text-muted">{{ tipForAlertType(active.alertType) }}</div>
+              </div>
+              <a class="btn btn-sm btn-outline-primary flex-shrink-0" routerLink="/driver/notifications">
+                Review in Inbox
+              </a>
+            </div>
+          } @else {
+            <div class="small text-muted">
+              Click any chip above to inspect coaching notes for that alert type.
+            </div>
+          }
+        } @else {
+          <div class="text-center py-4">
+            <i class="bi bi-check-circle-fill text-success fs-2 d-block mb-2"></i>
+            <div class="fw-semibold">Zero alerts in the last 30 days</div>
+            <small class="text-muted">Clean speed and geofence record across your recent deliveries.</small>
+          </div>
+        }
+      } @else {
+        <div class="row g-4 align-items-center">
+          <div class="col-md-7">
+            <label for="targetRate" class="form-label fw-semibold">
+              Target On-Time Rate: <span class="text-primary">{{ targetOnTimeRate() }}%</span>
+            </label>
+            <input
+              id="targetRate"
+              type="range"
+              class="form-range"
+              min="70"
+              max="100"
+              step="1"
+              [value]="targetOnTimeRate()"
+              (input)="targetOnTimeRate.set(+$any($event.target).value)"
+            />
+            <div class="d-flex justify-content-between small text-muted">
+              <span>70%</span>
+              <span>Current: {{ summary().onTimeRate }}%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="col-md-5">
+            <div class="p-3 rounded-3 border bg-light-subtle">
+              <div class="small text-muted mb-1">Gap to Target</div>
+              @if (rateGap() <= 0) {
+                <div class="h5 fw-bold text-success mb-1">Target Achieved!</div>
+                <div class="small text-muted">
+                  You are {{ (rateGap() * -1) | number: '1.0-1' }}% above your goal.
+                </div>
+              } @else {
+                <div class="h5 fw-bold text-warning mb-1">+{{ rateGap() | number: '1.0-1' }}% needed</div>
+                <div class="small text-muted">
+                  Estimated on-time deliveries needed next: ~{{ estimatedExtraOnTimeTrips() }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

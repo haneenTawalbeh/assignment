@@ -1,0 +1,129 @@
+<app-page-header title="Customers" actionLabel="+ Add Customer" actionIcon="" (actionClick)="openForm()" />
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2 row g-2">
+    <div class="col-md-6">
+      <input #search type="search" class="form-control form-control-sm" placeholder="Search by name or email (press Enter)"
+        (keydown.enter)="filter({ search: search.value })" (search)="filter({ search: search.value })" />
+    </div>
+    <div class="col-md-3">
+      <select #active class="form-select form-select-sm" aria-label="Status" (change)="filterActive(active.value)">
+        <option value="">All statuses</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select #sort class="form-select form-select-sm" aria-label="Sort" (change)="filter({ sortBy: sort.value })">
+        <option value="name">Sort by name</option>
+        <option value="email">Sort by email</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>
+} @else if (result(); as r) {
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Company</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (c of r.items; track c.id) {
+            <tr>
+              <td>{{ c.name }}</td>
+              <td dir="ltr">{{ c.phone }}</td>
+              <td>{{ c.email }}</td>
+              <td><span class="badge" [class]="c.isActive ? 'bg-success' : 'bg-secondary'">{{ c.isActive ? 'Active' : 'Inactive' }}</span></td>
+              <td class="text-nowrap">
+                <button type="button" class="btn btn-outline-secondary btn-sm me-1" title="View zones" (click)="view(c)">Zones</button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" title="Edit" (click)="openForm(c)">Edit</button>
+                @if (c.isActive) {
+                  <button type="button" class="btn btn-outline-warning btn-sm me-1" title="Deactivate" (click)="pending.set({ action: 'deactivate', customer: c })">Deactivate</button>
+                }
+                <button type="button" class="btn btn-outline-danger btn-sm" title="Delete" (click)="pending.set({ action: 'delete', customer: c })">Delete</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center text-muted py-4">No customers found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <app-pager [page]="r.pageNumber" [totalPages]="r.totalPages" [totalCount]="r.totalCount" (pageChange)="goTo($event)" />
+} @else {
+  <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>Could not load customers. Make sure the API is running and you are signed in.</span>
+    <button type="button" class="btn btn-sm btn-warning" (click)="load()">Retry</button>
+  </div>
+}
+
+@if (formOpen()) {
+  <div class="modal d-block tt-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" [formGroup]="form" (ngSubmit)="save()">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ editing() ? 'Edit Customer' : 'Add Customer' }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" (click)="formOpen.set(false)"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <input id="name" class="form-control" formControlName="name" maxlength="150"
+              [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="phone">Phone</label>
+            <input id="phone" type="tel" class="form-control" formControlName="phone" maxlength="20"
+              [class.is-invalid]="form.controls.phone.touched && form.controls.phone.invalid" />
+          </div>
+          <div>
+            <label class="form-label" for="email">Email</label>
+            <input id="email" type="email" class="form-control" formControlName="email"
+              [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="formOpen.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving()">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (details(); as d) {
+  <div class="modal d-block tt-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ d.name }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" (click)="details.set(null)"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2 text-muted">{{ d.email }} · <span dir="ltr">{{ d.phone }}</span></p>
+          <h6 class="fw-bold">Delivery zones</h6>
+          <ul class="list-group">
+            @for (z of d.zones; track z.id) {
+              <li class="list-group-item d-flex justify-content-between"><span>{{ z.name }}</span><small class="text-muted">{{ z.radiusMeters }} m</small></li>
+            } @empty {
+              <li class="list-group-item text-muted">No zones yet. Add them from the Zones page.</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog [isOpen]="!!pending()"
+  [title]="pending()?.action === 'delete' ? 'Delete Customer' : 'Deactivate Customer'"
+  [confirmText]="pending()?.action === 'delete' ? 'Delete' : 'Deactivate'"
+  [message]="pending()?.action === 'delete'
+    ? 'Delete ' + pending()?.customer?.name + ' and their delivery zones?'
+    : 'Deactivate ' + pending()?.customer?.name + '? They cannot be chosen for new trips.'"
+  (confirmed)="confirmPending()" (cancelled)="pending.set(null)" />

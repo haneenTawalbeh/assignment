@@ -1,0 +1,88 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0">Proof of Delivery (FR-20)</h4>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary"
+    (click)="loadDriverStops()"
+    [disabled]="loadingStops() || submitting()"
+  >
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh Stops
+  </button>
+</div>
+
+<div class="card border-0 shadow-sm p-4" style="max-width: 640px">
+  <form #podForm="ngForm" (ngSubmit)="onSubmit()">
+    <div class="mb-3">
+      <label class="form-label" for="deliveryStop">Delivery Stop</label>
+      <select
+        id="deliveryStop"
+        name="selectedStopId"
+        class="form-select"
+        [(ngModel)]="selectedStopId"
+        [disabled]="loadingStops() || stops().length === 0"
+        required
+      >
+        @for (stop of stops(); track stop.id) {
+          <option [ngValue]="stop.id">
+            {{ stop.label }}{{ stop.delivered ? ' (Delivered)' : '' }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="receiverName">Receiver Name</label>
+      <input
+        id="receiverName"
+        name="receiverName"
+        class="form-control"
+        [(ngModel)]="receiverName"
+        required
+        placeholder="e.g. Tariq Al-Mansour"
+      />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="deliveryPhoto">Delivery Photo</label>
+      <input
+        id="deliveryPhoto"
+        type="file"
+        class="form-control"
+        accept="image/jpeg,image/png,image/webp"
+        required
+        (change)="onPhotoSelected($event)"
+      />
+      @if (fileError(); as fErr) {
+        <div class="text-danger small mt-1">{{ fErr }}</div>
+      }
+      @if (photoPreviewUrl(); as preview) {
+        <div class="mt-3">
+          <img
+            [src]="preview"
+            alt="POD Preview"
+            class="img-thumbnail"
+            style="max-height: 220px"
+          />
+        </div>
+      }
+    </div>
+
+    @if (feedbackMessage(); as msg) {
+      <div
+        class="alert py-2 small mb-3"
+        [class]="feedbackType() === 'success' ? 'alert-success' : 'alert-danger'"
+        role="alert"
+      >
+        {{ msg }}
+      </div>
+    }
+
+    <button
+      type="submit"
+      class="btn btn-success w-100"
+      [disabled]="podForm.invalid || !selectedPhotoFile() || submitting() || !selectedStopId"
+    >
+      {{ submitting() ? 'Uploading...' : 'Submit Proof of Delivery' }}
+    </button>
+  </form>
+</div>

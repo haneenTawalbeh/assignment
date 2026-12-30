@@ -1,0 +1,197 @@
+
+<h4 class="fw-bold mb-3">
+  My Profile @if (user(); as me) { ({{ me.role }}) }
+</h4>
+
+@if (loading()) {
+  <div class="text-center p-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+} @else if (user(); as u) {
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-4">
+      <div class="row g-4 align-items-center">
+
+        <div class="col-md-3 text-center">
+          @if (preview(); as src) {
+            <img class="avatar-lg mb-3" [src]="src" alt="Selected photo" />
+          } @else if (u.photoUrl) {
+            <img class="avatar-lg mb-3" [src]="fileUrl(u.photoUrl)" [alt]="u.fullName" />
+          } @else {
+            <i class="bi bi-person-circle display-1 text-muted d-block mb-3"></i>
+          }
+
+          <input
+            #photo
+            type="file"
+            class="form-control form-control-sm"
+            aria-label="Change photo"
+            accept=".jpg,.jpeg,.png,.webp"
+            (change)="selectPhoto(photo)"
+          />
+
+          <small class="text-muted d-block mt-1">JPG / PNG / WEBP max 5MB</small>
+
+          @if (u.photoUrl || preview()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm mt-2"
+              (click)="confirmingDelete.set(true)"
+            >
+              Delete photo
+            </button>
+          }
+        </div>
+
+        <div class="col-md-9">
+          <form [formGroup]="form" (ngSubmit)="save(photo)">
+            <div class="row g-3">
+
+              <div class="col-md-6">
+                <label class="form-label" for="pname">Full Name</label>
+                <input
+                  id="pname"
+                  class="form-control"
+                  formControlName="fullName"
+                  [class.is-invalid]="form.controls.fullName.touched && form.controls.fullName.invalid"
+                />
+                <div class="invalid-feedback">Enter a valid name.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="pemail">Email</label>
+                <input
+                  id="pemail"
+                  type="email"
+                  class="form-control"
+                  formControlName="email"
+                  [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+                />
+                <div class="invalid-feedback">Enter a valid email.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="pphone">Phone Number</label>
+                <input
+                  id="pphone"
+                  type="tel"
+                  class="form-control"
+                  formControlName="phoneNumber"
+                  inputmode="numeric"
+                  (keydown)="blockNonDigits($event)"
+                  (input)="onlyPhoneDigits($any($event.target))"
+                  [class.is-invalid]="form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid"
+                />
+                <div class="invalid-feedback">
+                  Enter a valid phone number (digits only, at least 7).
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="prole">Role</label>
+                <input id="prole" class="form-control" [value]="u.role" disabled />
+              </div>
+
+              @if (u.role === 'Driver') {
+                <div class="col-md-6">
+                  <label class="form-label" for="plic">Licence number</label>
+                  <input id="plic" class="form-control" formControlName="licenceNumber" />
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="pexp">Licence expiry</label>
+                  <input
+                    id="pexp"
+                    type="date"
+                    class="form-control"
+                    formControlName="licenceExpiry"
+                  />
+                </div>
+              }
+
+              <div class="col-12">
+                <button
+                  type="submit"
+                  class="btn btn-primary px-4"
+                  [disabled]="saving()"
+                >
+                  Save Changes
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form
+    class="card border-0 shadow-sm p-4"
+    [formGroup]="passwordForm"
+    (ngSubmit)="changePassword()"
+  >
+    <h6 class="fw-bold">Change password</h6>
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="cur">Current</label>
+        <input
+          id="cur"
+          type="password"
+          autocomplete="current-password"
+          class="form-control"
+          formControlName="currentPassword"
+          [class.is-invalid]="passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.invalid"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="new">New (6+ chars)</label>
+        <input
+          id="new"
+          type="password"
+          autocomplete="new-password"
+          class="form-control"
+          formControlName="newPassword"
+          [class.is-invalid]="passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="conf">Confirm</label>
+        <input
+          id="conf"
+          type="password"
+          autocomplete="new-password"
+          class="form-control"
+          formControlName="confirmPassword"
+          [class.is-invalid]="passwordForm.controls.confirmPassword.touched && passwordForm.controls.confirmPassword.invalid"
+        />
+      </div>
+    </div>
+
+    <div class="text-end mt-3">
+      <button type="submit" class="btn btn-outline-primary btn-sm">
+        Update password
+      </button>
+    </div>
+  </form>
+
+} @else {
+  <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>Could not load your profile. Make sure you are signed in.</span>
+    <button type="button" class="btn btn-sm btn-warning" (click)="load()">
+      Retry
+    </button>
+  </div>
+}
+
+<app-confirm-dialog
+  [isOpen]="confirmingDelete()"
+  title="Delete Photo"
+  confirmText="Delete"
+  message="Delete your profile photo?"
+  (confirmed)="deletePhoto()"
+  (cancelled)="confirmingDelete.set(false)"
+/>

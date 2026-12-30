@@ -1,0 +1,28 @@
+
+<div class="table-responsive">
+  @if (data.length > 0 && columns.length > 0) {
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          @for (column of columns; track column.key) {
+            <th scope="col">{{ column.label }}</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (item of data; track $index) {
+          <tr>
+            @for (column of columns; track column.key) {
+              <td>{{ item[column.key] ?? '—' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="empty-state text-center py-4">
+      {{ emptyMessage }}
+    </div>
+  }
+</div>

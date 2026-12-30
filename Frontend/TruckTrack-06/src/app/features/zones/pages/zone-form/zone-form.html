@@ -1,0 +1,45 @@
+<div class="card border-0 shadow-sm p-3 mb-3">
+  <div #map class="zone-map mb-2"></div>
+  <p class="small text-muted mb-2">
+    {{ zone() ? 'Editing: ' + zone()!.name + ' — ' : '' }}Click the map to pick the zone center.
+  </p>
+
+  <form class="row g-2" [formGroup]="form" (ngSubmit)="save()">
+    <div class="col-md-3">
+      <input class="form-control" formControlName="name" maxlength="100" placeholder="Zone name" aria-label="Name"
+        [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid" />
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" formControlName="type" aria-label="Type">
+        @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    @if (form.controls.type.value === 'Delivery') {
+      <div class="col-md-3">
+        <select class="form-select" formControlName="customerId" aria-label="Customer">
+          <option [ngValue]="0">Choose customer…</option>
+          @for (c of customers(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+        </select>
+      </div>
+    }
+    <div class="col-md-2">
+      <input type="number" min="1" class="form-control" formControlName="radiusMeters" placeholder="Radius (m)"
+        aria-label="Radius in meters" [class.is-invalid]="form.controls.radiusMeters.invalid" />
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill" [disabled]="saving()">Save</button>
+      @if (zone()) {
+        <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Cancel</button>
+      }
+    </div>
+
+    <div class="col-md-3">
+      <input type="number" step="any" class="form-control form-control-sm" formControlName="latitude"
+        placeholder="Latitude" aria-label="Latitude" [class.is-invalid]="form.controls.latitude.invalid" />
+    </div>
+    <div class="col-md-3">
+      <input type="number" step="any" class="form-control form-control-sm" formControlName="longitude"
+        placeholder="Longitude" aria-label="Longitude" [class.is-invalid]="form.controls.longitude.invalid" />
+    </div>
+  </form>
+</div>

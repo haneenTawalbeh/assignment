@@ -1,0 +1,188 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <a class="btn btn-sm btn-outline-secondary" routerLink="/driver/trips">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+    <h4 class="fw-bold mb-0">
+      Trip Details @if (trip(); as t) { — {{ t.reference }} }
+    </h4>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    @if (trip(); as t) {
+      <button
+        type="button"
+        class="btn btn-sm btn-success"
+        [disabled]="t.status !== 'Dispatched' || starting()"
+        (click)="startTrip()"
+      >
+        {{ starting() ? 'Starting...' : 'Start Trip' }}
+      </button>
+      <a
+        class="btn btn-sm btn-outline-dark"
+        routerLink="/driver/pod"
+        [queryParams]="{ tripId: t.id }"
+      >
+        Record POD
+      </a>
+    }
+    <button type="button" class="btn btn-sm btn-outline-primary" (click)="reload()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </button>
+  </div>
+</div>
+
+@if (statusMessage(); as msg) {
+  <div class="alert alert-success" role="alert">{{ msg }}</div>
+}
+
+@if (errorMessage(); as err) {
+  <div class="alert alert-danger" role="alert">{{ err }}</div>
+}
+
+@if (loading() && !trip()) {
+  <div class="card border-0 shadow-sm p-4 text-muted">Loading trip details...</div>
+} @else if (trip(); as t) {
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0">Summary</h6>
+          <span class="badge bg-primary">{{ t.status }}</span>
+        </div>
+        <div class="small text-muted">
+          Customer: <strong class="text-dark">{{ t.customerName }}</strong>
+        </div>
+        @if (t.customerPhone) {
+          <div class="small text-muted">Phone: {{ t.customerPhone }}</div>
+        }
+        <div class="small text-muted mt-2">
+          Truck:
+          <strong class="text-dark">
+            {{ t.truckModel || t.truckPlateNumber || 'N/A' }}
+          </strong>
+          @if (t.truckModel && t.truckPlateNumber) {
+            ({{ t.truckPlateNumber }})
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm p-3 h-100">
+        <h6 class="fw-bold mb-2">Timeline (UTC)</h6>
+        <div class="small text-muted">
+          Planned Start: {{ t.plannedStart ? (t.plannedStart | date: 'medium') : '—' }}
+        </div>
+        <div class="small text-muted">
+          Expected Arrival: {{ t.expectedArrival ? (t.expectedArrival | date: 'medium') : '—' }}
+        </div>
+        <div class="small text-muted">
+          Started At: {{ t.startedAt ? (t.startedAt | date: 'medium') : '—' }}
+        </div>
+        <div class="small text-muted">
+          Delivered At: {{ t.deliveredAt ? (t.deliveredAt | date: 'medium') : '—' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold mb-0">Route Travelled</h6>
+      <span class="badge bg-light text-dark border">{{ routePoints().length }} pings</span>
+    </div>
+    @if (routePoints().length === 0) {
+      <div class="alert alert-secondary py-2 small mb-2">
+        No route pings recorded yet for this trip.
+      </div>
+    }
+    <div #tripMap style="height: 320px; border-radius: 8px;"></div>
+  </div>
+
+  <div class="card border-0 shadow-sm p-3 mb-3">
+  <h6 class="fw-bold mb-3">Stops &amp; Proof of Delivery</h6>
+
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Zone</th>
+          <th>Arrived At</th>
+          <th>Receiver</th>
+          <th>POD</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (stop of stops(); track stop.id) {
+          <tr>
+            <td>{{ stop.sequence }}</td>
+            <td>{{ stop.zoneName }}</td>
+
+            <td>
+              {{ stop.arrivedAt ? (stop.arrivedAt | date: 'short') : 'Pending' }}
+            </td>
+
+            <td>{{ stop.receiverName || '—' }}</td>
+
+            <td>
+              @if (stop.podPhotoUrl) {
+                <a [href]="stop.podPhotoUrl" target="_blank" rel="noopener">
+                  View Photo
+                </a>
+              } @else {
+                <span class="text-muted">Not uploaded</span>
+              }
+            </td>
+
+            <td>
+              @if (t.status === 'InTransit' && !stop.arrivedAt) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-success"
+                  [disabled]="arrivingStopId() === stop.id"
+                  (click)="markStopArrived(stop)"
+                >
+                  {{ arrivingStopId() === stop.id ? 'Saving...' : 'Arrive' }}
+                </button>
+              } @else if (stop.arrivedAt) {
+                <span class="badge bg-success">Arrived</span>
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-3">
+              No stops found.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <div class="card border-0 shadow-sm p-3">
+    <h6 class="fw-bold mb-2">Alerts</h6>
+    @if (alerts().length === 0) {
+      <div class="text-muted small">No alerts on this trip.</div>
+    } @else {
+      <ul class="list-group list-group-flush">
+        @for (alert of alerts(); track alert.id) {
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ alert.type }}</strong> — {{ alert.message }}
+              <div class="small text-muted">{{ alert.createdAt | date: 'short' }}</div>
+            </div>
+            <span class="badge bg-warning text-dark">{{ alert.status }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

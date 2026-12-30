@@ -1,0 +1,39 @@
+@if (isOpen) {
+  <div class="dialog-backdrop" (click)="onCancel()">
+    <div
+      class="dialog-container"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      aria-describedby="dialog-message"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-header">
+        <h2 id="dialog-title">{{ title }}</h2>
+      </div>
+
+      <div class="dialog-body">
+        <p id="dialog-message">{{ message }}</p>
+      </div>
+
+      <div class="dialog-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onCancel()"
+        >
+          {{ cancelText }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm"
+          [ngClass]="confirmBtnClass"
+          (click)="onConfirm()"
+        >
+          {{ confirmText }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

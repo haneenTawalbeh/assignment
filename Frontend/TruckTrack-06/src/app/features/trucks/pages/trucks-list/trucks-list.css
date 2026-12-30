@@ -1,0 +1,14 @@
+.truck-preview {
+  width: 150px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.thumb-img {
+  width: 55px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 6px;
+}

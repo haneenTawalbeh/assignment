@@ -1,0 +1,69 @@
+<div class="modal d-block tt-backdrop" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ trip() ? 'Edit Trip' : 'Add Trip' }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closed.emit()"></button>
+      </div>
+      <div class="modal-body">
+        <form id="tripForm" class="row g-3" [formGroup]="form" (ngSubmit)="save()">
+          <div class="col-md-6">
+            <label class="form-label" for="ref">Reference</label>
+            <input id="ref" class="form-control" formControlName="reference" maxlength="50"
+              [class.is-invalid]="form.controls.reference.touched && form.controls.reference.invalid" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="customer">Customer</label>
+            @if (trip(); as t) {
+              <input id="customer" class="form-control" [value]="t.customerName" disabled />
+            } @else {
+              <select #cust id="customer" class="form-select" (change)="selectCustomer(+cust.value)">
+                <option value="0">Choose…</option>
+                @for (c of customers(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+              </select>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="start">Planned start</label>
+            <input id="start" type="datetime-local" class="form-control" formControlName="plannedStart"
+              [class.is-invalid]="form.controls.plannedStart.touched && form.controls.plannedStart.invalid" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="eta">Expected arrival</label>
+            <input id="eta" type="datetime-local" class="form-control" formControlName="expectedArrival"
+              [class.is-invalid]="form.controls.expectedArrival.touched && form.controls.expectedArrival.invalid" />
+          </div>
+          <div class="col-12 small text-muted">Contact details are optional — the customer's details are used when left empty.</div>
+          <div class="col-md-4"><input class="form-control" formControlName="customerName" placeholder="Contact name" aria-label="Contact name" /></div>
+          <div class="col-md-4"><input class="form-control" formControlName="customerPhone" placeholder="Contact phone" aria-label="Contact phone" maxlength="20" /></div>
+          <div class="col-md-4">
+            <input type="email" class="form-control" formControlName="customerEmail" placeholder="Contact email" aria-label="Contact email"
+              [class.is-invalid]="form.controls.customerEmail.touched && form.controls.customerEmail.invalid" />
+          </div>
+        </form>
+
+        <h6 class="fw-bold mt-4">Stops (in order)</h6>
+        <select #zone class="form-select mb-2" aria-label="Add stop" (change)="addStop(+zone.value); zone.value = '0'">
+          <option value="0">Add a stop…</option>
+          @for (z of allowedZones(); track z.id) {
+            <option [value]="z.id" [disabled]="stopIds().includes(z.id)">{{ z.name }} ({{ z.type }})</option>
+          }
+        </select>
+        <ol class="list-group list-group-numbered">
+          @for (z of stops(); track z.id; let i = $index, first = $first, last = $last) {
+            <li class="list-group-item d-flex align-items-center gap-2">
+              <span class="me-auto">{{ z.name }} <small class="text-muted">{{ z.type }}</small></span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" title="Move up" [disabled]="first" (click)="moveStop(i, -1)"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" title="Move down" [disabled]="last" (click)="moveStop(i, 1)"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Remove" (click)="removeStop(z.id)"><i class="bi bi-x-lg"></i></button>
+            </li>
+          }
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closed.emit()">Cancel</button>
+        <button type="submit" form="tripForm" class="btn btn-primary btn-sm" [disabled]="saving()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
