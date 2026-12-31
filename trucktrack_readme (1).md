@@ -81,3 +81,6 @@ Configure locally via `dotnet user-secrets` or `appsettings.Development.json`:
 | `POST` | `/api/auth/forgot-password` | Public |
 | `POST` | `/api/auth/reset-password` | Public |
 | `POST` | `/api/auth/change-password` | Bearer JWT |
+
+### GitHub Link
+  https://github.com/haneenTawalbeh/assignment.git
